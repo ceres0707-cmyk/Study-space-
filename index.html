@@ -1,0 +1,1536 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>栗子書房｜日系奶油風讀書管理空間</title>
+  <!-- Google Fonts: Zen Maru Gothic & Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: {
+              bg: '#FAF7F2',
+              card: '#FFFDF9',
+              soft: '#F3ECE1',
+              border: '#E8DFD1',
+              latte: '#C88A55',
+              latteDark: '#A86E3D',
+              matcha: '#8FA889',
+              matchaDark: '#6E8B78',
+              peach: '#E5A39B',
+              cocoa: '#4A3B32',
+              cocoaLight: '#7D6B60',
+              honey: '#E6B86A'
+            }
+          },
+          fontFamily: {
+            sans: ['"Noto Sans TC"', 'sans-serif'],
+            round: ['"Zen Maru Gothic"', '"Noto Sans TC"', 'sans-serif'],
+          },
+          boxShadow: {
+            cream: '0 6px 20px -4px rgba(138, 108, 82, 0.08), 0 2px 6px -1px rgba(138, 108, 82, 0.04)',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: #FAF7F2;
+      color: #4A3B32;
+      font-family: 'Noto Sans TC', sans-serif;
+      background-image: radial-gradient(#E8DFD1 0.85px, transparent 0.85px);
+      background-size: 22px 22px;
+      overflow-x: hidden;
+    }
+
+    .font-round {
+      font-family: 'Zen Maru Gothic', 'Noto Sans TC', sans-serif;
+    }
+
+    .cream-card {
+      background-color: #FFFDF9;
+      border: 1.5px solid #EDE4D7;
+      border-radius: 1.35rem;
+      box-shadow: 0 6px 20px -4px rgba(138, 108, 82, 0.07);
+      min-width: 0;
+    }
+
+    .dashed-divider {
+      border-top: 2px dashed #E5DAC9;
+    }
+
+    /* 嚴格修正 iOS Safari 原生日期欄位寬度溢位問題 */
+    input[type="date"] {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      display: block;
+      box-sizing: border-box;
+      -webkit-appearance: none;
+      appearance: none;
+      min-height: 42px;
+      line-height: 1.3;
+    }
+
+    input[type="date"]::-webkit-calendar-picker-indicator {
+      cursor: pointer;
+      opacity: 0.7;
+    }
+
+    /* 溫和漂浮與彈出動畫 */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    .animate-float {
+      animation: floatSlow 3.6s ease-in-out infinite;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.97); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* 自訂捲軸 */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #FAF7F2;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #D9CBB8;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-12 selection:bg-cream-latte/20">
+
+  <!-- Toast 訊息氣泡容器 -->
+  <div id="toast-container" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2 pointer-events-none w-[90vw] max-w-sm"></div>
+
+  <!-- 主要內容容器 -->
+  <div class="max-w-5xl mx-auto px-4 pt-4 sm:pt-6 space-y-5">
+
+    <!-- ==================== 頂部標題與可收合導覽橫幅 ==================== -->
+    <header class="cream-card p-4 sm:p-5 relative overflow-hidden">
+      <!-- 右上角裝飾奶油圓弧 -->
+      <div class="absolute -top-8 -right-8 w-28 h-28 rounded-full bg-[#F8EBD9]/70 pointer-events-none"></div>
+
+      <!-- 標題列：左側栗子小雞插圖與標題（無溫柔自律空間標籤），右側僅單一設定按鈕 -->
+      <div class="flex items-center justify-between gap-3 relative z-10">
+        <div class="flex items-center gap-3 min-w-0 cursor-pointer" onclick="switchTab('dashboard')">
+          <div class="w-12 h-12 rounded-2xl bg-cream-soft border-2 border-cream-border flex items-center justify-center shadow-xs shrink-0 animate-float">
+            <!-- 戴眼鏡閱讀的栗子小雞原創 SVG -->
+            <svg viewBox="0 0 64 64" class="w-10 h-10">
+              <circle cx="32" cy="34" r="21" fill="#F6DFB9" stroke="#4A3B32" stroke-width="2.5"/>
+              <path d="M13 28 C14 14, 50 14, 51 28 C44 23, 20 23, 13 28 Z" fill="#C88A55" stroke="#4A3B32" stroke-width="2.3"/>
+              <path d="M30 13 Q32 7 35 13" fill="none" stroke="#4A3B32" stroke-width="2.3" stroke-linecap="round"/>
+              <!-- 圓框眼鏡 -->
+              <circle cx="24" cy="33" r="5.5" fill="#FFFDF9" stroke="#4A3B32" stroke-width="2"/>
+              <circle cx="40" cy="33" r="5.5" fill="#FFFDF9" stroke="#4A3B32" stroke-width="2"/>
+              <line x1="29.5" y1="33" x2="34.5" y2="33" stroke="#4A3B32" stroke-width="2"/>
+              <circle cx="24" cy="33" r="2" fill="#4A3B32"/>
+              <circle cx="40" cy="33" r="2" fill="#4A3B32"/>
+              <!-- 腮紅與小嘴 -->
+              <ellipse cx="17" cy="38" rx="3" ry="1.8" fill="#E5A39B" opacity="0.85"/>
+              <ellipse cx="47" cy="38" rx="3" ry="1.8" fill="#E5A39B" opacity="0.85"/>
+              <polygon points="30,37 34,37 32,41" fill="#E6A145" stroke="#4A3B32" stroke-width="1.5" stroke-linejoin="round"/>
+              <!-- 攤開的書本 -->
+              <path d="M18 47 L32 50 L46 47 L46 57 L32 60 L18 57 Z" fill="#FFFDF9" stroke="#4A3B32" stroke-width="2" stroke-linejoin="round"/>
+              <line x1="32" y1="50" x2="32" y2="60" stroke="#4A3B32" stroke-width="2"/>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h1 class="font-round font-bold text-xl sm:text-2xl text-cream-cocoa tracking-wide">栗子書房</h1>
+            <p id="header-subtitle" class="text-xs sm:text-sm text-cream-cocoaLight truncate mt-0.5">載入中...</p>
+          </div>
+        </div>
+
+        <!-- 右上角僅保留單一設定按鈕 -->
+        <button type="button" onclick="openSettingsModal()" class="px-3.5 py-2 rounded-xl bg-cream-soft hover:bg-cream-border/70 border border-cream-border text-sm font-bold text-cream-cocoa flex items-center gap-1.5 transition active:scale-95 shrink-0">
+          <span>⚙️</span>
+          <span>設定</span>
+        </button>
+      </div>
+
+      <!-- 標題正下方可收合導覽橫幅（自動換行，絕無橫向捲軸） -->
+      <div class="mt-3.5 pt-3 dashed-divider relative z-10">
+        <div class="flex items-center justify-between mb-2.5">
+          <span class="text-xs font-bold text-cream-cocoaLight flex items-center gap-1.5">
+            <span>🌰</span> 書房導覽
+            <span id="nav-timer-badge" class="hidden ml-1 px-2 py-0.5 rounded-full bg-cream-matcha/20 text-cream-matchaDark text-[11px] font-bold">⏱️ 計時中</span>
+          </span>
+          <button type="button" id="toggle-nav-btn" onclick="toggleNavDrawer()" class="px-3 py-1 rounded-full bg-cream-soft hover:bg-cream-border/70 border border-cream-border text-xs font-bold text-cream-cocoa transition">
+            收合導覽 ▲
+          </button>
+        </div>
+
+        <nav id="main-nav-grid" class="flex flex-wrap gap-2">
+          <button type="button" data-tab="dashboard" onclick="switchTab('dashboard')" class="nav-pill flex-1 min-w-[104px] py-2 px-3 rounded-xl border text-xs sm:text-sm font-bold transition text-center">🏠 首頁總覽</button>
+          <button type="button" data-tab="timer" onclick="switchTab('timer')" class="nav-pill flex-1 min-w-[104px] py-2 px-3 rounded-xl border text-xs sm:text-sm font-bold transition text-center">⏱️ 專注計時</button>
+          <button type="button" data-tab="daily" onclick="switchTab('daily')" class="nav-pill flex-1 min-w-[104px] py-2 px-3 rounded-xl border text-xs sm:text-sm font-bold transition text-center">✅ 每日計畫</button>
+          <button type="button" data-tab="subjects" onclick="switchTab('subjects')" class="nav-pill flex-1 min-w-[104px] py-2 px-3 rounded-xl border text-xs sm:text-sm font-bold transition text-center">📚 項目管理</button>
+          <button type="button" data-tab="stats" onclick="switchTab('stats')" class="nav-pill flex-1 min-w-[104px] py-2 px-3 rounded-xl border text-xs sm:text-sm font-bold transition text-center">📊 時間與統計</button>
+        </nav>
+      </div>
+    </header>
+
+    <!-- ==================== 1. 首頁總覽 (保留 index.html 經典卡片美學) ==================== -->
+    <section id="view-dashboard" class="tab-view space-y-5 animate-pop">
+      <!-- 頂部三張核心指標卡 -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+
+        <!-- 卡片 1：目標倒數計時 + 發芽日曆 SVG -->
+        <div class="cream-card p-5 relative overflow-hidden flex flex-col justify-between">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <span class="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-cream-peach/20 text-cream-cocoa">
+                <span>🗓️</span> 目標倒數計時
+              </span>
+              <h2 id="dash-goal-title" class="font-round font-bold text-lg text-cream-cocoa mt-2.5 truncate">我的讀書衝刺目標</h2>
+              <p id="dash-goal-date" class="text-xs text-cream-cocoaLight mt-0.5">目標日：尚未設定</p>
+            </div>
+            <button type="button" onclick="openSettingsModal()" class="p-2 rounded-xl bg-cream-soft hover:bg-cream-border/70 text-cream-cocoaLight hover:text-cream-cocoa transition shrink-0" title="編輯目標日期">
+              ✏️
+            </button>
+          </div>
+
+          <div class="mt-4 flex items-end justify-between">
+            <div>
+              <span class="text-xs text-cream-cocoaLight">距離目標還有</span>
+              <div class="flex items-baseline gap-1.5 mt-0.5">
+                <span id="dash-days-left" class="font-round font-bold text-4xl sm:text-5xl text-cream-latte">--</span>
+                <span id="dash-days-unit" class="text-sm font-bold text-cream-cocoa">天</span>
+              </div>
+            </div>
+            <!-- 可愛發芽日曆插圖 SVG -->
+            <svg viewBox="0 0 64 64" class="w-14 h-14 animate-float shrink-0">
+              <rect x="10" y="16" width="44" height="38" rx="8" fill="#FFFDF9" stroke="#4A3B32" stroke-width="2.2"/>
+              <path d="M10 24 C10 19, 14 16, 18 16 L46 16 C50 16, 54 19, 54 24 L54 27 L10 27 Z" fill="#E5A39B" stroke="#4A3B32" stroke-width="2.2"/>
+              <line x1="22" y1="11" x2="22" y2="19" stroke="#4A3B32" stroke-width="2.5" stroke-linecap="round"/>
+              <line x1="42" y1="11" x2="42" y2="19" stroke="#4A3B32" stroke-width="2.5" stroke-linecap="round"/>
+              <path d="M32 45 L32 35 M32 38 C27 33, 23 36, 27 40 M32 36 C37 31, 41 34, 37 38" fill="none" stroke="#6E8B78" stroke-width="2.3" stroke-linecap="round"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- 卡片 2：總體項目完成率 -->
+        <div class="cream-card p-5 relative overflow-hidden flex flex-col justify-between">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-cream-matcha/25 text-cream-matchaDark">
+                <span>📚</span> 總體項目完成率
+              </span>
+              <h2 class="font-round font-bold text-lg text-cream-cocoa mt-2.5">全科目進度總覽</h2>
+              <p id="dash-overall-counts" class="text-xs text-cream-cocoaLight mt-0.5">已完成 0 / 總計 0 單位（剩餘 0）</p>
+            </div>
+            <button type="button" onclick="switchTab('subjects')" class="text-xs px-2.5 py-1.5 rounded-xl bg-cream-soft hover:bg-cream-border/70 text-cream-cocoa font-medium transition shrink-0">
+              管理進度 →
+            </button>
+          </div>
+
+          <div class="mt-4">
+            <div class="flex items-baseline justify-between mb-2">
+              <span id="dash-overall-pct" class="font-round font-bold text-4xl text-cream-matchaDark">0%</span>
+              <span class="text-xs text-cream-cocoaLight">自動扣除剩餘量</span>
+            </div>
+            <div class="w-full h-3.5 bg-cream-soft rounded-full overflow-hidden border border-cream-border p-0.5">
+              <div id="dash-overall-bar" class="h-full bg-gradient-to-r from-cream-matcha to-cream-matchaDark rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 卡片 3：本週讀書時數進度 -->
+        <div class="cream-card p-5 relative overflow-hidden flex flex-col justify-between">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-cream-honey/25 text-cream-cocoa">
+                <span>☕</span> 本週讀書時數進度
+              </span>
+              <h2 class="font-round font-bold text-lg text-cream-cocoa mt-2.5">本週累積專注</h2>
+              <p id="dash-weekly-sub" class="text-xs text-cream-cocoaLight mt-0.5">目標每週 20 小時</p>
+            </div>
+            <button type="button" onclick="switchTab('stats')" class="text-xs px-2.5 py-1.5 rounded-xl bg-cream-soft hover:bg-cream-border/70 text-cream-cocoa font-medium transition shrink-0">
+              時間分配 →
+            </button>
+          </div>
+
+          <div class="mt-4">
+            <div class="flex items-baseline justify-between mb-2">
+              <div class="flex items-baseline gap-1">
+                <span id="dash-weekly-hours" class="font-round font-bold text-3xl sm:text-4xl text-cream-cocoa">0.0</span>
+                <span id="dash-weekly-target" class="text-sm text-cream-cocoaLight">/ 20 小時</span>
+              </div>
+              <span id="dash-weekly-pct" class="font-round font-bold text-base text-cream-latte">0%</span>
+            </div>
+            <div class="w-full h-3.5 bg-cream-soft rounded-full overflow-hidden border border-cream-border p-0.5">
+              <div id="dash-weekly-bar" class="h-full bg-gradient-to-r from-cream-honey to-cream-latte rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 中間雙欄：左側「今日學習快照＋快速前往（無抽考）」，右側「各項目即時進度＋小熊鼓勵語錄」 -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- 左欄：今日學習快照 -->
+        <div class="lg:col-span-5 cream-card p-5 flex flex-col justify-between space-y-5">
+          <div>
+            <div class="flex items-center justify-between">
+              <h3 class="font-round font-bold text-lg text-cream-cocoa flex items-center gap-2">
+                <span>🌤️</span> 今日學習快照
+              </h3>
+              <span id="dash-today-date" class="text-xs text-cream-cocoaLight bg-cream-soft px-2.5 py-1 rounded-full"></span>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2.5 mt-4">
+              <div class="bg-cream-soft/80 rounded-2xl p-3 border border-cream-border/80 text-center">
+                <div class="text-xs text-cream-cocoaLight">今日專注</div>
+                <div id="dash-today-focus" class="font-round font-bold text-lg text-cream-latte mt-1">0m</div>
+              </div>
+              <div class="bg-cream-soft/80 rounded-2xl p-3 border border-cream-border/80 text-center">
+                <div class="text-xs text-cream-cocoaLight">今日打卡</div>
+                <div id="dash-today-tasks" class="font-round font-bold text-lg text-cream-matchaDark mt-1">0/0</div>
+              </div>
+              <div class="bg-cream-soft/80 rounded-2xl p-3 border border-cream-border/80 text-center">
+                <div class="text-xs text-cream-cocoaLight">連續打卡</div>
+                <div id="dash-streak" class="font-round font-bold text-lg text-cream-cocoa mt-1">0 天</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="dashed-divider pt-4">
+            <p class="text-xs font-medium text-cream-cocoaLight mb-2.5">快速前往學習任務：</p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-2.5">
+              <button type="button" onclick="switchTab('timer')" class="p-3 rounded-2xl bg-cream-latte/15 hover:bg-cream-latte/25 border border-cream-latte/30 text-left transition flex items-center gap-3 active:scale-95">
+                <span class="text-xl">⏱️</span>
+                <div>
+                  <div class="text-sm font-bold text-cream-cocoa">YPT 專注計時</div>
+                  <div class="text-[11px] text-cream-cocoaLight">選擇科目累積時數（暫停不計入）</div>
+                </div>
+              </button>
+              <button type="button" onclick="switchTab('daily')" class="p-3 rounded-2xl bg-cream-peach/15 hover:bg-cream-peach/25 border border-cream-peach/30 text-left transition flex items-center gap-3 active:scale-95">
+                <span class="text-xl">✅</span>
+                <div>
+                  <div class="text-sm font-bold text-cream-cocoa">今日計畫打卡</div>
+                  <div class="text-[11px] text-cream-cocoaLight">勾選今日待辦與檢視 14 日足跡</div>
+                </div>
+              </button>
+              <button type="button" onclick="switchTab('subjects')" class="p-3 rounded-2xl bg-cream-matcha/15 hover:bg-cream-matcha/25 border border-cream-matcha/30 text-left transition flex items-center gap-3 active:scale-95">
+                <span class="text-xl">📖</span>
+                <div>
+                  <div class="text-sm font-bold text-cream-cocoa">項目進度管理</div>
+                  <div class="text-[11px] text-cream-cocoaLight">新增或微調各科目完成數量</div>
+                </div>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右欄：各項目即時進度 + 小熊鼓勵語錄 -->
+        <div class="lg:col-span-7 cream-card p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="font-round font-bold text-lg text-cream-cocoa flex items-center gap-2">
+                <span>📑</span> 各項目即時進度（點擊 +1 直接扣除剩餘）
+              </h3>
+              <button type="button" onclick="switchTab('subjects')" class="text-xs text-cream-latte font-bold hover:underline">+ 新增項目</button>
+            </div>
+            <div id="dash-subjects-list" class="space-y-3 max-h-[300px] overflow-y-auto pr-1">
+              <!-- 由 JS 渲染 -->
+            </div>
+          </div>
+
+          <!-- 暖心小熊語錄 -->
+          <div class="mt-4 pt-3 dashed-divider flex items-center gap-3">
+            <svg viewBox="0 0 64 64" class="w-11 h-11 shrink-0">
+              <circle cx="18" cy="20" r="7" fill="#C88A55" stroke="#4A3B32" stroke-width="2.2"/>
+              <circle cx="46" cy="20" r="7" fill="#C88A55" stroke="#4A3B32" stroke-width="2.2"/>
+              <circle cx="32" cy="34" r="19" fill="#D9A06B" stroke="#4A3B32" stroke-width="2.2"/>
+              <ellipse cx="32" cy="39" rx="8" ry="6" fill="#FFFDF9"/>
+              <circle cx="25" cy="31" r="2.2" fill="#4A3B32"/>
+              <circle cx="39" cy="31" r="2.2" fill="#4A3B32"/>
+              <circle cx="32" cy="37" r="2.5" fill="#4A3B32"/>
+              <path d="M29 41 Q32 44 35 41" fill="none" stroke="#4A3B32" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            <p class="text-xs sm:text-sm text-cream-cocoaLight italic leading-relaxed">
+              「不必急著一次跑完馬拉松，今天多翻開的一頁，都是未來的養分。」
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. YPT 式專注計時器 ==================== -->
+    <section id="view-timer" class="tab-view hidden space-y-5 animate-pop">
+      <div class="cream-card p-5 sm:p-7">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="font-round font-bold text-xl text-cream-cocoa flex items-center gap-2">
+            <span>⏱️</span> YPT 式專注計時器
+          </h2>
+          <span class="text-xs text-cream-cocoaLight bg-cream-soft px-3 py-1 rounded-full">暫停不計入時數</span>
+        </div>
+
+        <div class="mb-5">
+          <label for="timer-subject-select" class="block text-xs font-bold text-cream-cocoaLight mb-1.5">選擇本次專注科目／項目：</label>
+          <select id="timer-subject-select" onchange="onTimerSubjectChange()" class="w-full px-4 py-3 rounded-2xl bg-cream-soft border-2 border-cream-border focus:border-cream-latte focus:outline-none text-sm sm:text-base font-bold text-cream-cocoa transition">
+          </select>
+        </div>
+
+        <div class="bg-[#FAF6EE] border-2 border-dashed border-cream-border rounded-3xl p-6 text-center">
+          <div id="timer-badge" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cream-soft border border-cream-border text-xs font-bold text-cream-cocoaLight">
+            準備就緒（暫停期間不計入時數）
+          </div>
+
+          <div id="timer-display" class="font-round font-bold text-5xl sm:text-6xl tracking-wider text-cream-cocoa tabular-nums my-4">
+            00:00:00
+          </div>
+
+          <div class="flex items-center justify-center gap-4 text-xs text-cream-cocoaLight mb-5">
+            <span>⏸ 暫停次數：<strong id="timer-pause-count" class="text-cream-cocoa">0</strong> 次</span>
+            <span>•</span>
+            <span>📅 該科今日累積：<strong id="timer-subject-today" class="text-cream-latte">0 分鐘</strong></span>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-center gap-2.5">
+            <button type="button" id="timer-start-btn" onclick="startTimer()" class="px-5 py-3 rounded-2xl bg-cream-matcha hover:bg-cream-matchaDark text-white font-round font-bold text-sm sm:text-base shadow-xs transition active:scale-95">
+              ▶ 開始專注
+            </button>
+            <button type="button" id="timer-pause-btn" onclick="pauseTimer()" disabled class="px-5 py-3 rounded-2xl bg-cream-soft hover:bg-cream-border/70 disabled:opacity-45 border border-cream-border text-cream-cocoa font-round font-bold text-sm sm:text-base transition active:scale-95">
+              ⏸ 暫停（不計時）
+            </button>
+            <button type="button" id="timer-finish-btn" onclick="finishTimer()" disabled class="px-5 py-3 rounded-2xl bg-cream-latte hover:bg-cream-latteDark disabled:opacity-45 text-white font-round font-bold text-sm sm:text-base shadow-xs transition active:scale-95">
+              💾 結束並記錄
+            </button>
+            <button type="button" id="timer-reset-btn" onclick="resetTimer()" class="px-4 py-3 rounded-2xl bg-cream-peach/85 hover:bg-cream-peach text-white font-round font-bold text-sm sm:text-base transition active:scale-95">
+              ↺ 重置
+            </button>
+          </div>
+        </div>
+
+        <!-- 補登專注紀錄 -->
+        <div class="mt-5 pt-4 dashed-divider">
+          <h3 class="text-xs font-bold text-cream-cocoa mb-2">✍️ 補登專注紀錄（忘記開計時器時使用）</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <select id="manual-log-subject" class="px-3.5 py-2.5 rounded-xl bg-cream-soft border border-cream-border text-xs sm:text-sm text-cream-cocoa"></select>
+            <input id="manual-log-mins" type="number" min="1" max="720" placeholder="輸入分鐘數（例如：45）" class="px-3.5 py-2.5 rounded-xl bg-cream-soft border border-cream-border text-xs sm:text-sm text-cream-cocoa" />
+            <button type="button" onclick="addManualFocusLog()" class="px-4 py-2.5 rounded-xl bg-cream-cocoa hover:opacity-90 text-white text-xs sm:text-sm font-bold transition active:scale-95">
+              + 補登時數
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="cream-card p-5">
+        <h3 class="font-round font-bold text-lg text-cream-cocoa mb-3">📝 今日專注紀錄</h3>
+        <div id="today-focus-logs" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. 每日計畫打卡 ==================== -->
+    <section id="view-daily" class="tab-view hidden space-y-5 animate-pop">
+      <div class="cream-card p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="font-round font-bold text-xl text-cream-cocoa flex items-center gap-2">
+            <span>✅</span> 每日計畫打卡
+          </h2>
+          <span id="streak-label" class="text-xs font-bold px-3 py-1 rounded-full bg-cream-latte/15 text-cream-latteDark">
+            🔥 連續打卡：0 天
+          </span>
+        </div>
+
+        <!-- iOS Safari 相容日期選擇列 -->
+        <div class="space-y-1.5">
+          <label for="plan-date-input" class="block text-xs font-bold text-cream-cocoaLight">選擇計畫日期：</label>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="shiftPlanDate(-1)" class="px-3 py-2.5 rounded-xl bg-cream-soft hover:bg-cream-border/70 border border-cream-border font-bold text-cream-cocoa shrink-0">‹</button>
+            <div class="flex-1 min-w-0">
+              <input type="date" id="plan-date-input" onchange="onPlanDateChange(this.value)" class="px-3 py-2 rounded-xl bg-cream-soft border border-cream-border text-sm font-bold text-cream-cocoa focus:outline-none focus:border-cream-latte" />
+            </div>
+            <button type="button" onclick="shiftPlanDate(1)" class="px-3 py-2.5 rounded-xl bg-cream-soft hover:bg-cream-border/70 border border-cream-border font-bold text-cream-cocoa shrink-0">›</button>
+            <button type="button" onclick="resetPlanDateToday()" class="px-3 py-2.5 rounded-xl bg-cream-latte/20 hover:bg-cream-latte/30 text-xs font-bold text-cream-cocoa shrink-0">今天</button>
+          </div>
+        </div>
+
+        <!-- 當日達成進度條 -->
+        <div class="p-3.5 rounded-2xl bg-cream-soft/75 border border-cream-border">
+          <div class="flex justify-between text-xs font-bold mb-1.5">
+            <span class="text-cream-cocoa">當日計畫達成率</span>
+            <span id="daily-progress-label" class="text-cream-matchaDark">0 / 0 完成 (0%)</span>
+          </div>
+          <div class="w-full h-2.5 bg-white rounded-full overflow-hidden border border-cream-border">
+            <div id="daily-progress-bar" class="h-full bg-cream-matcha rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- 新增每日任務 -->
+        <form onsubmit="addTodoItem(event)" class="flex flex-col sm:flex-row gap-2">
+          <input type="text" id="new-todo-input" required placeholder="輸入今日讀書任務（例如：英文單字 30 個）" class="flex-1 min-w-0 px-4 py-2.5 rounded-xl bg-cream-soft border border-cream-border text-sm text-cream-cocoa focus:outline-none focus:border-cream-latte" />
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-cream-latte hover:bg-cream-latteDark text-white text-sm font-bold shadow-xs transition active:scale-95 shrink-0">
+            + 新增任務
+          </button>
+        </form>
+
+        <!-- 任務清單 -->
+        <div id="daily-todo-list" class="space-y-2 pt-1"></div>
+      </div>
+
+      <!-- 近 14 日打卡足跡 -->
+      <div class="cream-card p-5">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-round font-bold text-lg text-cream-cocoa">🐾 近 14 日打卡足跡</h3>
+          <span class="text-xs text-cream-cocoaLight">點擊日期可切換檢視</span>
+        </div>
+        <div id="checkin-heatmap" class="grid grid-cols-7 gap-2"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. 項目進度管理 ==================== -->
+    <section id="view-subjects" class="tab-view hidden space-y-5 animate-pop">
+      <div class="cream-card p-5">
+        <h2 class="font-round font-bold text-xl text-cream-cocoa mb-3">📚 新增讀書項目</h2>
+        <form onsubmit="addSubjectItem(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+          <input type="text" id="sub-name-input" required placeholder="項目名稱（如：核心專業科目、單字本）" class="sm:col-span-5 px-3.5 py-2.5 rounded-xl bg-cream-soft border border-cream-border text-sm text-cream-cocoa focus:outline-none focus:border-cream-latte" />
+          <input type="number" id="sub-total-input" required min="1" placeholder="總數" class="sm:col-span-2 px-3.5 py-2.5 rounded-xl bg-cream-soft border border-cream-border text-sm text-cream-cocoa focus:outline-none focus:border-cream-latte" />
+          <input type="number" id="sub-done-input" min="0" value="0" placeholder="已完成" class="sm:col-span-2 px-3.5 py-2.5 rounded-xl bg-cream-soft border border-cream-border text-sm text-cream-cocoa focus:outline-none focus:border-cream-latte" />
+          <input type="text" id="sub-unit-input" value="章" placeholder="單位" class="sm:col-span-1 px-2.5 py-2.5 rounded-xl bg-cream-soft border border-cream-border text-sm text-center text-cream-cocoa focus:outline-none focus:border-cream-latte" />
+          <button type="submit" class="sm:col-span-2 px-4 py-2.5 rounded-xl bg-cream-latte hover:bg-cream-latteDark text-white text-sm font-bold shadow-xs transition active:scale-95">
+            + 新增
+          </button>
+        </form>
+      </div>
+
+      <div class="cream-card p-5">
+        <h3 class="font-round font-bold text-lg text-cream-cocoa mb-3">📋 全部項目進度（自動計算剩餘量）</h3>
+        <div id="subjects-manage-list" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. 每週時間分配與統計圖表 ==================== -->
+    <section id="view-stats" class="tab-view hidden space-y-5 animate-pop">
+      <div class="cream-card p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h2 class="font-round font-bold text-xl text-cream-cocoa">⏳ 本週各科目時間分配</h2>
+          <span id="stats-week-summary" class="text-xs font-bold px-3 py-1 rounded-full bg-cream-soft text-cream-cocoaLight">本週累計 0.0 小時</span>
+        </div>
+        <div id="weekly-allocation-list" class="space-y-3"></div>
+      </div>
+
+      <div class="cream-card p-5">
+        <h3 class="font-round font-bold text-lg text-cream-cocoa mb-3">📈 近 7 日每日讀書分鐘數</h3>
+        <div id="seven-day-chart" class="flex items-end justify-between gap-2 h-44 pt-6 border-b-2 border-cream-border"></div>
+      </div>
+
+      <div class="cream-card p-5">
+        <h3 class="font-round font-bold text-lg text-cream-cocoa mb-3">🕰️ 全部專注歷史紀錄</h3>
+        <div id="all-focus-logs" class="space-y-2 max-h-72 overflow-y-auto pr-1"></div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ==================== 集中設定與 JSON 備份還原彈窗 ==================== -->
+  <div id="settings-modal" class="fixed inset-0 z-50 hidden bg-black/45 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="cream-card w-full max-w-lg p-5 sm:p-6 my-8 max-h-[88vh] overflow-y-auto space-y-4 animate-pop">
+      <div class="flex items-center justify-between pb-3 border-b border-cream-border">
+        <h2 class="font-round font-bold text-lg text-cream-cocoa">⚙️ 目標調整與資料備份</h2>
+        <button type="button" onclick="closeSettingsModal()" class="px-3 py-1.5 rounded-xl bg-cream-soft hover:bg-cream-border/70 text-xs font-bold text-cream-cocoa">✕ 關閉</button>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label for="set-goal-title" class="block text-xs font-bold text-cream-cocoaLight mb-1">🏷️ 目標名稱</label>
+          <input type="text" id="set-goal-title" placeholder="例如：115年國家考試 / 多益金色證書" class="w-full px-3.5 py-2.5 rounded-xl bg-cream-soft border border-cream-border text-sm text-cream-cocoa focus:outline-none focus:border-cream-latte" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="min-w-0">
+            <label for="set-target-date" class="block text-xs font-bold text-cream-cocoaLight mb-1">🎯 目標日期（倒數基準）</label>
+            <input type="date" id="set-target-date" class="px-3.5 py-2 rounded-xl bg-cream-soft border border-cream-border text-sm text-cream-cocoa focus:outline-none focus:border-cream-latte" />
+          </div>
+          <div class="min-w-0">
+            <label for="set-weekly-hours" class="block text-xs font-bold text-cream-cocoaLight mb-1">⏳ 每週目標讀書時數（小時）</label>
+            <input type="number" id="set-weekly-hours" min="0.5" max="168" step="0.5" class="w-full px-3.5 py-2.5 rounded-xl bg-cream-soft border border-cream-border text-sm text-cream-cocoa focus:outline-none focus:border-cream-latte" />
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="text-xs font-bold text-cream-cocoaLight">📚 讀書項目（名稱 ／ 已完成 ／ 總數 ／ 單位）</label>
+            <button type="button" onclick="appendModalSubjectRow()" class="px-2.5 py-1 rounded-lg bg-cream-soft hover:bg-cream-border/70 border border-cream-border text-xs font-bold text-cream-cocoa">+ 新增一列</button>
+          </div>
+          <div id="modal-subjects-container" class="space-y-2"></div>
+        </div>
+
+        <button type="button" onclick="saveSettingsFromModal()" class="w-full py-3 rounded-2xl bg-cream-latte hover:bg-cream-latteDark text-white font-round font-bold text-sm shadow-xs transition active:scale-95">
+          💾 儲存目標與項目設定
+        </button>
+      </div>
+
+      <div class="dashed-divider pt-4 space-y-2.5">
+        <h3 class="font-round font-bold text-base text-cream-cocoa">📦 紀錄備份與還原（換機、清快取必備）</h3>
+        <p class="text-xs text-cream-cocoaLight leading-relaxed">
+          所有進度、計時與每日計畫皆自動儲存在瀏覽器本機中。建議定期匯出 JSON 備份檔保存，更換手機或電腦時隨時一鍵匯入還原。
+        </p>
+        <div class="flex flex-wrap gap-2.5 pt-1">
+          <button type="button" onclick="exportBackupJSON()" class="flex-1 py-2.5 px-4 rounded-xl bg-cream-matcha hover:bg-cream-matchaDark text-white text-xs sm:text-sm font-bold shadow-xs transition active:scale-95">
+            ⬇️ 匯出備份檔 (.json)
+          </button>
+          <button type="button" onclick="document.getElementById('import-json-input').click()" class="flex-1 py-2.5 px-4 rounded-xl bg-cream-soft hover:bg-cream-border/70 border border-cream-border text-cream-cocoa text-xs sm:text-sm font-bold transition active:scale-95">
+            ⬆️ 匯入還原 (.json)
+          </button>
+          <input type="file" id="import-json-input" accept=".json,application/json" onchange="importBackupJSON(event)" class="hidden" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+/**
+ * ============================================================================
+ * 栗子書房 (Chestnut Study Room) - 整合版核心邏輯
+ * ============================================================================
+ */
+const STORAGE_KEY = 'chestnut_study_merged_v1';
+
+const SUBJECT_PALETTE = ['#C88A55', '#8FA889', '#E5A39B', '#E6B86A', '#8FA8C8', '#B598C8'];
+
+function getTodayStr(offsetDays = 0) {
+  const d = new Date();
+  d.setDate(d.getDate() + offsetDays);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function getCurrentWeekDates() {
+  const now = new Date();
+  const day = now.getDay();
+  const diffToMon = day === 0 ? -6 : 1 - day;
+  const monday = new Date(now);
+  monday.setDate(now.getDate() + diffToMon);
+  const dates = [];
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(monday);
+    d.setDate(monday.getDate() + i);
+    dates.push(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`);
+  }
+  return dates;
+}
+
+function createDefaultState() {
+  const today = getTodayStr();
+  return {
+    goalTitle: '我的讀書衝刺目標',
+    targetDate: getTodayStr(90),
+    weeklyGoalHours: 20,
+    subjects: [
+      { id: 'sub_1', name: '核心專業科目', total: 30, done: 9, unit: '章', color: '#C88A55' },
+      { id: 'sub_2', name: '英文單字與閱讀', total: 40, done: 16, unit: '回', color: '#8FA889' },
+      { id: 'sub_3', name: '歷屆試題演練', total: 20, done: 5, unit: '份', color: '#E5A39B' }
+    ],
+    todosByDate: {
+      [today]: [
+        { id: 'td_1', text: '精讀核心專業科目第 10 章並整理重點', done: true },
+        { id: 'td_2', text: '複習英文核心單字 30 個', done: false }
+      ]
+    },
+    focusLogs: [
+      { id: 'log_init_1', date: today, time: '09:30', subjectId: 'sub_1', subjectName: '核心專業科目', seconds: 2700 }
+    ]
+  };
+}
+
+let state = loadState();
+let selectedPlanDate = getTodayStr();
+
+// YPT 計時器狀態（使用真實時間戳記差值，手機鎖屏或切換頁面皆維持精準，暫停完全不計時）
+let timerState = {
+  running: false,
+  paused: false,
+  startTimestamp: null,
+  accumulatedMs: 0,
+  pauseCount: 0,
+  intervalId: null
+};
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return createDefaultState();
+    const parsed = JSON.parse(raw);
+    const def = createDefaultState();
+    return {
+      goalTitle: parsed.goalTitle || def.goalTitle,
+      targetDate: parsed.targetDate || def.targetDate,
+      weeklyGoalHours: Number(parsed.weeklyGoalHours) || 20,
+      subjects: Array.isArray(parsed.subjects) ? parsed.subjects.map((s, idx) => ({
+        ...s,
+        unit: s.unit || '章',
+        color: s.color || SUBJECT_PALETTE[idx % SUBJECT_PALETTE.length]
+      })) : def.subjects,
+      todosByDate: parsed.todosByDate && typeof parsed.todosByDate === 'object' ? parsed.todosByDate : {},
+      focusLogs: Array.isArray(parsed.focusLogs) ? parsed.focusLogs : []
+    };
+  } catch (e) {
+    return createDefaultState();
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {
+    showToast('瀏覽器儲存空間已滿，建議立即匯出 JSON 備份檔');
+  }
+}
+
+function showToast(msg) {
+  const container = document.getElementById('toast-container');
+  const el = document.createElement('div');
+  el.className = 'pointer-events-auto px-4 py-2.5 rounded-full bg-cream-cocoa text-cream-card text-xs sm:text-sm font-bold shadow-lg border border-cream-latte/40 animate-pop text-center';
+  el.textContent = msg;
+  container.appendChild(el);
+  setTimeout(() => {
+    el.style.opacity = '0';
+    el.style.transition = 'opacity 0.25s ease';
+    setTimeout(() => el.remove(), 250);
+  }, 2400);
+}
+
+function escapeHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function formatHMS(sec) {
+  const s = Math.max(0, Math.floor(sec));
+  const hh = String(Math.floor(s / 3600)).padStart(2, '0');
+  const mm = String(Math.floor((s % 3600) / 60)).padStart(2, '0');
+  const ss = String(s % 60).padStart(2, '0');
+  return `${hh}:${mm}:${ss}`;
+}
+
+function formatDurationShort(sec) {
+  const mins = Math.floor(sec / 60);
+  const hrs = Math.floor(mins / 60);
+  const rem = mins % 60;
+  if (hrs > 0) return `${hrs}h ${rem}m`;
+  return `${mins}m`;
+}
+
+/**
+ * ============================================================================
+ * 導覽列切換與橫幅收合
+ * ============================================================================
+ */
+function toggleNavDrawer() {
+  const grid = document.getElementById('main-nav-grid');
+  const btn = document.getElementById('toggle-nav-btn');
+  const isHidden = grid.classList.toggle('hidden');
+  btn.textContent = isHidden ? '展開導覽 ▼' : '收合導覽 ▲';
+}
+
+function switchTab(tabName) {
+  document.querySelectorAll('.nav-pill').forEach(btn => {
+    if (btn.dataset.tab === tabName) {
+      btn.classList.add('bg-cream-latte', 'border-cream-latte', 'text-white', 'shadow-xs');
+      btn.classList.remove('bg-cream-bg', 'border-cream-border', 'text-cream-cocoaLight');
+    } else {
+      btn.classList.remove('bg-cream-latte', 'border-cream-latte', 'text-white', 'shadow-xs');
+      btn.classList.add('bg-cream-bg', 'border-cream-border', 'text-cream-cocoaLight');
+    }
+  });
+
+  document.querySelectorAll('.tab-view').forEach(view => {
+    if (view.id === `view-${tabName}`) {
+      view.classList.remove('hidden');
+    } else {
+      view.classList.add('hidden');
+    }
+  });
+
+  renderAll();
+}
+
+/**
+ * ============================================================================
+ * 數據統計與全站渲染
+ * ============================================================================
+ */
+function calculateStreakDays() {
+  let streak = 0;
+  const cursor = new Date(getTodayStr() + 'T00:00:00');
+  const todayStr = getTodayStr();
+  const todayDone = (state.todosByDate[todayStr] || []).some(t => t.done) || state.focusLogs.some(l => l.date === todayStr && l.seconds > 0);
+  if (!todayDone) {
+    cursor.setDate(cursor.getDate() - 1);
+  }
+  while (true) {
+    const dStr = `${cursor.getFullYear()}-${String(cursor.getMonth() + 1).padStart(2, '0')}-${String(cursor.getDate()).padStart(2, '0')}`;
+    const hasTodo = (state.todosByDate[dStr] || []).some(t => t.done);
+    const hasFocus = state.focusLogs.some(l => l.date === dStr && l.seconds > 0);
+    if (hasTodo || hasFocus) {
+      streak++;
+      cursor.setDate(cursor.getDate() - 1);
+    } else {
+      break;
+    }
+  }
+  return streak;
+}
+
+function renderAll() {
+  renderHeader();
+  renderDashboard();
+  renderTimerSection();
+  renderDailyPlan();
+  renderSubjectsManage();
+  renderStats();
+}
+
+function renderHeader() {
+  const now = new Date();
+  const weekNames = ['日', '一', '二', '三', '四', '五', '六'];
+  const dateText = `${now.getFullYear()} 年 ${now.getMonth() + 1} 月 ${now.getDate()} 日（週${weekNames[now.getDay()]}）`;
+  document.getElementById('header-subtitle').textContent = `${dateText}｜${state.goalTitle || '我的讀書計畫'}`;
+}
+
+function renderDashboard() {
+  // 1. 目標倒數計時
+  document.getElementById('dash-goal-title').textContent = state.goalTitle || '我的讀書衝刺目標';
+  document.getElementById('dash-goal-date').textContent = `目標日：${state.targetDate || '尚未設定'}`;
+
+  if (state.targetDate) {
+    const today = new Date(getTodayStr() + 'T00:00:00');
+    const target = new Date(state.targetDate + 'T00:00:00');
+    const diffDays = Math.ceil((target - today) / (1000 * 60 * 60 * 24));
+    if (diffDays > 0) {
+      document.getElementById('dash-days-left').textContent = diffDays;
+      document.getElementById('dash-days-unit').textContent = '天';
+    } else if (diffDays === 0) {
+      document.getElementById('dash-days-left').textContent = '就是今天';
+      document.getElementById('dash-days-unit').textContent = '加油！';
+    } else {
+      document.getElementById('dash-days-left').textContent = `已過 ${Math.abs(diffDays)}`;
+      document.getElementById('dash-days-unit').textContent = '天';
+    }
+  } else {
+    document.getElementById('dash-days-left').textContent = '--';
+    document.getElementById('dash-days-unit').textContent = '天';
+  }
+
+  // 2. 總體項目完成率
+  let totalUnits = 0;
+  let doneUnits = 0;
+  state.subjects.forEach(s => {
+    const t = Math.max(0, Number(s.total) || 0);
+    const d = Math.min(t, Math.max(0, Number(s.done) || 0));
+    totalUnits += t;
+    doneUnits += d;
+  });
+  const remUnits = Math.max(0, totalUnits - doneUnits);
+  const overallPct = totalUnits > 0 ? Math.round((doneUnits / totalUnits) * 100) : 0;
+
+  document.getElementById('dash-overall-counts').textContent = `已完成 ${doneUnits} / 總計 ${totalUnits} 單位（剩餘 ${remUnits}）`;
+  document.getElementById('dash-overall-pct').textContent = `${overallPct}%`;
+  document.getElementById('dash-overall-bar').style.width = `${overallPct}%`;
+
+  // 3. 本週讀書時數進度
+  const weekDates = getCurrentWeekDates();
+  const weekSecs = state.focusLogs
+    .filter(l => weekDates.includes(l.date))
+    .reduce((acc, l) => acc + (Number(l.seconds) || 0), 0);
+  const weekHrs = weekSecs / 3600;
+  const goalHrs = Math.max(0.5, Number(state.weeklyGoalHours) || 20);
+  const weekPct = Math.min(100, Math.round((weekHrs / goalHrs) * 100));
+
+  document.getElementById('dash-weekly-sub').textContent = `目標每週 ${goalHrs} 小時`;
+  document.getElementById('dash-weekly-hours').textContent = weekHrs.toFixed(1);
+  document.getElementById('dash-weekly-target').textContent = `/ ${goalHrs} 小時`;
+  document.getElementById('dash-weekly-pct').textContent = `${weekPct}%`;
+  document.getElementById('dash-weekly-bar').style.width = `${weekPct}%`;
+
+  // 4. 今日學習快照
+  const todayStr = getTodayStr();
+  document.getElementById('dash-today-date').textContent = todayStr;
+  const todaySecs = state.focusLogs
+    .filter(l => l.date === todayStr)
+    .reduce((acc, l) => acc + (Number(l.seconds) || 0), 0);
+  document.getElementById('dash-today-focus').textContent = formatDurationShort(todaySecs);
+
+  const todayTodos = state.todosByDate[todayStr] || [];
+  const doneTodos = todayTodos.filter(t => t.done).length;
+  document.getElementById('dash-today-tasks').textContent = `${doneTodos}/${todayTodos.length}`;
+  document.getElementById('dash-streak').textContent = `${calculateStreakDays()} 天`;
+
+  // 5. 各項目即時進度快轉清單
+  const dashSubList = document.getElementById('dash-subjects-list');
+  if (state.subjects.length === 0) {
+    dashSubList.innerHTML = `<div class="text-center py-6 text-xs text-cream-cocoaLight">尚未建立任何項目，點擊右上角「⚙️ 設定」或「+ 新增項目」開始規劃吧！</div>`;
+  } else {
+    dashSubList.innerHTML = state.subjects.map((sub, idx) => {
+      const total = Math.max(1, Number(sub.total) || 1);
+      const done = Math.min(total, Math.max(0, Number(sub.done) || 0));
+      const rem = Math.max(0, total - done);
+      const pct = Math.round((done / total) * 100);
+      const color = sub.color || SUBJECT_PALETTE[idx % SUBJECT_PALETTE.length];
+      return `
+        <div class="p-3 rounded-2xl bg-cream-soft/75 border border-cream-border flex items-center justify-between gap-3">
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${color}"></span>
+              <span class="font-bold text-sm text-cream-cocoa truncate">${escapeHtml(sub.name)}</span>
+              <span class="text-[11px] text-cream-cocoaLight shrink-0">剩餘 <strong class="text-cream-latte">${rem}</strong> ${escapeHtml(sub.unit || '章')}</span>
+            </div>
+            <div class="flex items-center gap-2 mt-1.5">
+              <div class="flex-1 h-2 bg-white rounded-full overflow-hidden border border-cream-border/60">
+                <div class="h-full rounded-full transition-all duration-300" style="width:${pct}%; background:${color}"></div>
+              </div>
+              <span class="text-[11px] font-bold text-cream-cocoaLight w-20 text-right">${done}/${total} (${pct}%)</span>
+            </div>
+          </div>
+          <button type="button" onclick="adjustSubjectDone('${sub.id}', 1)" ${done >= total ? 'disabled' : ''} class="px-3 py-2 rounded-xl bg-white hover:bg-cream-matcha hover:text-white disabled:opacity-40 border border-cream-border text-xs font-bold text-cream-cocoa shadow-2xs transition active:scale-95 shrink-0">
+            +1 完成
+          </button>
+        </div>
+      `;
+    }).join('');
+  }
+}
+
+/**
+ * ============================================================================
+ * YPT 式專注計時器邏輯
+ * ============================================================================
+ */
+function renderTimerSection() {
+  const sel = document.getElementById('timer-subject-select');
+  const manualSel = document.getElementById('manual-log-subject');
+  const prev = sel.value;
+
+  if (state.subjects.length === 0) {
+    sel.innerHTML = `<option value="general">一般自習</option>`;
+    manualSel.innerHTML = `<option value="general">一般自習</option>`;
+  } else {
+    const opts = state.subjects.map(s => `<option value="${s.id}">${escapeHtml(s.name)}</option>`).join('');
+    sel.innerHTML = opts;
+    manualSel.innerHTML = opts;
+    if ([...sel.options].some(o => o.value === prev)) {
+      sel.value = prev;
+    }
+  }
+
+  updateTimerSubjectTodayLabel();
+  renderTodayFocusLogs();
+}
+
+function updateTimerSubjectTodayLabel() {
+  const subId = document.getElementById('timer-subject-select').value;
+  const todayStr = getTodayStr();
+  const secs = state.focusLogs
+    .filter(l => l.date === todayStr && l.subjectId === subId)
+    .reduce((acc, l) => acc + (Number(l.seconds) || 0), 0);
+  document.getElementById('timer-subject-today').textContent = `${Math.floor(secs / 60)} 分鐘`;
+}
+
+function onTimerSubjectChange() {
+  updateTimerSubjectTodayLabel();
+}
+
+function getElapsedSeconds() {
+  let totalMs = timerState.accumulatedMs;
+  if (timerState.running && timerState.startTimestamp) {
+    totalMs += Date.now() - timerState.startTimestamp;
+  }
+  return Math.floor(totalMs / 1000);
+}
+
+function updateTimerUI() {
+  const secs = getElapsedSeconds();
+  document.getElementById('timer-display').textContent = formatHMS(secs);
+  document.getElementById('timer-pause-count').textContent = timerState.pauseCount;
+
+  const badge = document.getElementById('timer-badge');
+  const startBtn = document.getElementById('timer-start-btn');
+  const pauseBtn = document.getElementById('timer-pause-btn');
+  const finishBtn = document.getElementById('timer-finish-btn');
+  const navBadge = document.getElementById('nav-timer-badge');
+
+  if (timerState.running) {
+    badge.textContent = '🔥 專注計時中（保持節奏加油！）';
+    badge.className = 'inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cream-matcha/20 border border-cream-matcha text-xs font-bold text-cream-matchaDark';
+    startBtn.disabled = true;
+    pauseBtn.disabled = false;
+    finishBtn.disabled = false;
+    navBadge.classList.remove('hidden');
+  } else if (timerState.paused) {
+    badge.textContent = '⏸ 已暫停（暫停期間完全不計入讀書時數）';
+    badge.className = 'inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cream-peach/20 border border-cream-peach text-xs font-bold text-cream-cocoa';
+    startBtn.textContent = '▶ 繼續專注';
+    startBtn.disabled = false;
+    pauseBtn.disabled = true;
+    finishBtn.disabled = false;
+    navBadge.classList.add('hidden');
+  } else {
+    badge.textContent = '準備就緒（暫停期間不計入時數）';
+    badge.className = 'inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cream-soft border border-cream-border text-xs font-bold text-cream-cocoaLight';
+    startBtn.textContent = '▶ 開始專注';
+    startBtn.disabled = false;
+    pauseBtn.disabled = true;
+    finishBtn.disabled = true;
+    navBadge.classList.add('hidden');
+  }
+}
+
+function startTimer() {
+  if (timerState.running) return;
+  timerState.running = true;
+  timerState.paused = false;
+  timerState.startTimestamp = Date.now();
+  clearInterval(timerState.intervalId);
+  timerState.intervalId = setInterval(updateTimerUI, 500);
+  updateTimerUI();
+  showToast('專注計時開始！');
+}
+
+function pauseTimer() {
+  if (!timerState.running) return;
+  timerState.accumulatedMs += Date.now() - timerState.startTimestamp;
+  timerState.startTimestamp = null;
+  timerState.running = false;
+  timerState.paused = true;
+  timerState.pauseCount += 1;
+  clearInterval(timerState.intervalId);
+  updateTimerUI();
+  showToast('已暫停計時（休息時間不會計入時數）');
+}
+
+function resetTimer() {
+  clearInterval(timerState.intervalId);
+  timerState = {
+    running: false,
+    paused: false,
+    startTimestamp: null,
+    accumulatedMs: 0,
+    pauseCount: 0,
+    intervalId: null
+  };
+  updateTimerUI();
+}
+
+function finishTimer() {
+  const sec = getElapsedSeconds();
+  if (sec < 5) {
+    showToast('專注時間未滿 5 秒，尚未寫入紀錄');
+    resetTimer();
+    return;
+  }
+  const sel = document.getElementById('timer-subject-select');
+  const subId = sel.value;
+  const subName = sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].text : '一般自習';
+  const now = new Date();
+  const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+  state.focusLogs.unshift({
+    id: 'log_' + Date.now(),
+    date: getTodayStr(),
+    time: timeStr,
+    subjectId: subId,
+    subjectName: subName,
+    seconds: sec
+  });
+
+  saveState();
+  resetTimer();
+  renderAll();
+  showToast(`已記錄「${subName}」專注 ${Math.max(1, Math.round(sec / 60))} 分鐘 ✨`);
+}
+
+function addManualFocusLog() {
+  const sel = document.getElementById('manual-log-subject');
+  const minsInput = document.getElementById('manual-log-mins');
+  const mins = parseInt(minsInput.value, 10);
+  if (!mins || mins <= 0) {
+    showToast('請輸入有效的分鐘數');
+    return;
+  }
+  const subId = sel.value;
+  const subName = sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].text : '一般自習';
+  const now = new Date();
+  const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+  state.focusLogs.unshift({
+    id: 'log_' + Date.now(),
+    date: getTodayStr(),
+    time: timeStr,
+    subjectId: subId,
+    subjectName: subName,
+    seconds: mins * 60
+  });
+  minsInput.value = '';
+  saveState();
+  renderAll();
+  showToast(`已補登「${subName}」${mins} 分鐘紀錄`);
+}
+
+function renderTodayFocusLogs() {
+  const todayStr = getTodayStr();
+  const logs = state.focusLogs.filter(l => l.date === todayStr);
+  const container = document.getElementById('today-focus-logs');
+  if (logs.length === 0) {
+    container.innerHTML = `<p class="text-xs sm:text-sm text-cream-cocoaLight py-3 text-center">今天還沒有完成的專注紀錄。</p>`;
+    return;
+  }
+  container.innerHTML = logs.map(l => {
+    const mins = Math.max(1, Math.round(l.seconds / 60));
+    return `
+      <div class="p-3 rounded-2xl bg-cream-soft/75 border border-cream-border flex items-center justify-between gap-2 text-xs sm:text-sm">
+        <span class="truncate"><strong>${escapeHtml(l.subjectName)}</strong> <span class="text-cream-cocoaLight">(${l.time} 結束)</span></span>
+        <span class="font-round font-bold text-cream-latte shrink-0">${mins} 分鐘 (${formatHMS(l.seconds)})</span>
+      </div>
+    `;
+  }).join('');
+}
+
+/**
+ * ============================================================================
+ * 每日計畫打卡與 14 日熱力圖
+ * ============================================================================
+ */
+function renderDailyPlan() {
+  document.getElementById('plan-date-input').value = selectedPlanDate;
+  document.getElementById('streak-label').textContent = `🔥 連續打卡：${calculateStreakDays()} 天`;
+
+  const list = state.todosByDate[selectedPlanDate] || [];
+  const doneCount = list.filter(t => t.done).length;
+  const pct = list.length > 0 ? Math.round((doneCount / list.length) * 100) : 0;
+
+  document.getElementById('daily-progress-label').textContent = `${doneCount} / ${list.length} 完成 (${pct}%)`;
+  document.getElementById('daily-progress-bar').style.width = `${pct}%`;
+
+  const container = document.getElementById('daily-todo-list');
+  if (list.length === 0) {
+    container.innerHTML = `<div class="text-center py-6 bg-cream-soft/50 rounded-2xl border border-dashed border-cream-border text-xs sm:text-sm text-cream-cocoaLight">此日期尚無任務，在上方輸入框新增第一筆吧！</div>`;
+  } else {
+    container.innerHTML = list.map(t => `
+      <div class="p-3 rounded-2xl border transition flex items-center justify-between gap-3 ${t.done ? 'bg-cream-matcha/10 border-cream-matcha/40' : 'bg-cream-soft/60 border-cream-border'}">
+        <label class="flex items-center gap-3 flex-1 cursor-pointer min-w-0">
+          <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTodoItem('${selectedPlanDate}', '${t.id}')" class="w-5 h-5 rounded-lg accent-[#8FA889] cursor-pointer shrink-0" />
+          <span class="text-sm font-medium break-words ${t.done ? 'line-through text-cream-cocoaLight' : 'text-cream-cocoa'}">${escapeHtml(t.text)}</span>
+        </label>
+        <button type="button" onclick="deleteTodoItem('${selectedPlanDate}', '${t.id}')" class="px-2.5 py-1 rounded-xl bg-white hover:bg-cream-peach/20 border border-cream-border text-xs text-cream-cocoaLight hover:text-cream-cocoa shrink-0">刪除</button>
+      </div>
+    `).join('');
+  }
+
+  // 近 14 日足跡
+  const heatmapEl = document.getElementById('checkin-heatmap');
+  const base = new Date(getTodayStr() + 'T00:00:00');
+  const cells = [];
+  for (let i = 13; i >= 0; i--) {
+    const d = new Date(base);
+    d.setDate(base.getDate() - i);
+    const dStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const doneTodos = (state.todosByDate[dStr] || []).filter(t => t.done).length;
+    const focusMins = state.focusLogs.filter(l => l.date === dStr).reduce((a, b) => a + b.seconds / 60, 0);
+    const score = doneTodos + Math.floor(focusMins / 30);
+
+    let bgClass = 'bg-cream-soft text-cream-cocoaLight border-cream-border';
+    if (score >= 4) bgClass = 'bg-cream-matcha text-white border-cream-matchaDark';
+    else if (score >= 2) bgClass = 'bg-cream-matcha/55 text-cream-cocoa border-cream-matcha';
+    else if (score >= 1) bgClass = 'bg-cream-matcha/25 text-cream-cocoa border-cream-matcha/50';
+
+    const ringClass = dStr === selectedPlanDate ? 'ring-2 ring-cream-latte ring-offset-1' : '';
+    cells.push(`
+      <button type="button" onclick="onPlanDateChange('${dStr}')" class="aspect-square rounded-2xl border flex flex-col items-center justify-center text-[11px] font-bold transition ${bgClass} ${ringClass}" title="${dStr}：完成 ${doneTodos} 項、專注 ${Math.round(focusMins)} 分鐘">
+        <span>${d.getMonth() + 1}/${d.getDate()}</span>
+      </button>
+    `);
+  }
+  heatmapEl.innerHTML = cells.join('');
+}
+
+function onPlanDateChange(val) {
+  if (!val) return;
+  selectedPlanDate = val;
+  renderDailyPlan();
+}
+
+function shiftPlanDate(delta) {
+  const d = new Date(selectedPlanDate + 'T00:00:00');
+  d.setDate(d.getDate() + delta);
+  selectedPlanDate = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  renderDailyPlan();
+}
+
+function resetPlanDateToday() {
+  selectedPlanDate = getTodayStr();
+  renderDailyPlan();
+}
+
+function addTodoItem(e) {
+  e.preventDefault();
+  const input = document.getElementById('new-todo-input');
+  const text = input.value.trim();
+  if (!text) return;
+  if (!state.todosByDate[selectedPlanDate]) state.todosByDate[selectedPlanDate] = [];
+  state.todosByDate[selectedPlanDate].push({
+    id: 'td_' + Date.now(),
+    text,
+    done: false
+  });
+  input.value = '';
+  saveState();
+  renderAll();
+  showToast('已新增每日任務');
+}
+
+function toggleTodoItem(dateStr, todoId) {
+  const item = (state.todosByDate[dateStr] || []).find(t => t.id === todoId);
+  if (!item) return;
+  item.done = !item.done;
+  saveState();
+  renderAll();
+  if (item.done) showToast('完成一項計畫！好棒 🌟');
+}
+
+function deleteTodoItem(dateStr, todoId) {
+  state.todosByDate[dateStr] = (state.todosByDate[dateStr] || []).filter(t => t.id !== todoId);
+  saveState();
+  renderAll();
+}
+
+/**
+ * ============================================================================
+ * 項目進度管理
+ * ============================================================================
+ */
+function renderSubjectsManage() {
+  const container = document.getElementById('subjects-manage-list');
+  if (state.subjects.length === 0) {
+    container.innerHTML = `<p class="text-xs sm:text-sm text-cream-cocoaLight text-center py-6">目前沒有項目，請在上方表單新增。</p>`;
+    return;
+  }
+  container.innerHTML = state.subjects.map((sub, idx) => {
+    const total = Math.max(1, Number(sub.total) || 1);
+    const done = Math.min(total, Math.max(0, Number(sub.done) || 0));
+    const remain = Math.max(0, total - done);
+    const pct = Math.round((done / total) * 100);
+    const color = sub.color || SUBJECT_PALETTE[idx % SUBJECT_PALETTE.length];
+    const unit = escapeHtml(sub.unit || '章');
+
+    return `
+      <div class="p-4 rounded-2xl bg-cream-soft/75 border border-cream-border space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="w-3 h-3 rounded-full shrink-0" style="background:${color}"></span>
+            <span class="font-round font-bold text-base text-cream-cocoa">${escapeHtml(sub.name)}</span>
+          </div>
+          <span class="text-xs sm:text-sm text-cream-cocoaLight">
+            總數 ${total}${unit} ／ 已完成 ${done}${unit} ／ <strong class="text-cream-latte">剩餘 ${remain}${unit}</strong>（${pct}%）
+          </span>
+        </div>
+
+        <div class="w-full h-2.5 bg-white rounded-full overflow-hidden border border-cream-border">
+          <div class="h-full rounded-full transition-all duration-300" style="width:${pct}%; background:${color}"></div>
+        </div>
+
+        <div class="flex flex-wrap gap-2 pt-1">
+          <button type="button" onclick="adjustSubjectDone('${sub.id}', 1)" ${done >= total ? 'disabled' : ''} class="px-3.5 py-1.5 rounded-xl bg-cream-latte hover:bg-cream-latteDark disabled:opacity-40 text-white text-xs font-bold transition active:scale-95">+1 完成</button>
+          <button type="button" onclick="adjustSubjectDone('${sub.id}', 5)" ${done >= total ? 'disabled' : ''} class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-cream-border/50 disabled:opacity-40 border border-cream-border text-xs font-bold text-cream-cocoa transition">+5 完成</button>
+          <button type="button" onclick="adjustSubjectDone('${sub.id}', -1)" ${done <= 0 ? 'disabled' : ''} class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-cream-border/50 disabled:opacity-40 border border-cream-border text-xs font-bold text-cream-cocoa transition">-1</button>
+          <button type="button" onclick="deleteSubjectItem('${sub.id}')" class="ml-auto px-3 py-1.5 rounded-xl bg-cream-peach/80 hover:bg-cream-peach text-white text-xs font-bold transition">刪除</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function addSubjectItem(e) {
+  e.preventDefault();
+  const nameInput = document.getElementById('sub-name-input');
+  const totalInput = document.getElementById('sub-total-input');
+  const doneInput = document.getElementById('sub-done-input');
+  const unitInput = document.getElementById('sub-unit-input');
+
+  const name = nameInput.value.trim();
+  const total = Math.max(1, parseInt(totalInput.value, 10) || 1);
+  const done = Math.min(total, Math.max(0, parseInt(doneInput.value, 10) || 0));
+  const unit = unitInput.value.trim() || '章';
+  if (!name) return;
+
+  state.subjects.push({
+    id: 'sub_' + Date.now(),
+    name,
+    total,
+    done,
+    unit,
+    color: SUBJECT_PALETTE[state.subjects.length % SUBJECT_PALETTE.length]
+  });
+
+  nameInput.value = '';
+  totalInput.value = '';
+  doneInput.value = '0';
+  saveState();
+  renderAll();
+  showToast(`已新增項目「${name}」✨`);
+}
+
+function adjustSubjectDone(subId, delta) {
+  const sub = state.subjects.find(s => s.id === subId);
+  if (!sub) return;
+  const total = Math.max(1, Number(sub.total) || 1);
+  sub.done = Math.min(total, Math.max(0, (Number(sub.done) || 0) + delta));
+  saveState();
+  renderAll();
+  showToast(`${sub.name}：已完成 ${sub.done} / ${total}（剩餘 ${total - sub.done}）`);
+}
+
+function deleteSubjectItem(subId) {
+  state.subjects = state.subjects.filter(s => s.id !== subId);
+  saveState();
+  renderAll();
+  showToast('已刪除該項目');
+}
+
+/**
+ * ============================================================================
+ * 時間分配與 7 日統計長條圖
+ * ============================================================================
+ */
+function renderStats() {
+  const weekDates = getCurrentWeekDates();
+  const weekLogs = state.focusLogs.filter(l => weekDates.includes(l.date));
+  const totalSec = weekLogs.reduce((a, b) => a + (Number(b.seconds) || 0), 0);
+  document.getElementById('stats-week-summary').textContent = `本週累計 ${(totalSec / 3600).toFixed(1)} 小時`;
+
+  const bySubject = {};
+  weekLogs.forEach(l => {
+    const key = l.subjectName || '一般自習';
+    bySubject[key] = (bySubject[key] || 0) + (Number(l.seconds) || 0);
+  });
+
+  const allocContainer = document.getElementById('weekly-allocation-list');
+  const entries = Object.entries(bySubject).sort((a, b) => b[1] - a[1]);
+  if (entries.length === 0) {
+    allocContainer.innerHTML = `<p class="text-xs sm:text-sm text-cream-cocoaLight py-3 text-center">本週尚無專注計時紀錄，使用「專注計時」後將自動統計各科時間佔比。</p>`;
+  } else {
+    allocContainer.innerHTML = entries.map(([name, sec], idx) => {
+      const pct = totalSec > 0 ? Math.round((sec / totalSec) * 100) : 0;
+      const hrs = (sec / 3600).toFixed(2);
+      const color = SUBJECT_PALETTE[idx % SUBJECT_PALETTE.length];
+      return `
+        <div class="space-y-1">
+          <div class="flex justify-between text-xs sm:text-sm">
+            <span class="font-bold text-cream-cocoa">${escapeHtml(name)}</span>
+            <span class="text-cream-cocoaLight">${hrs} 小時（<strong class="text-cream-cocoa">${pct}%</strong>）</span>
+          </div>
+          <div class="w-full h-3 bg-cream-soft rounded-full overflow-hidden border border-cream-border">
+            <div class="h-full rounded-full transition-all duration-300" style="width:${pct}%; background:${color}"></div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  // 近 7 日長條圖
+  const chartContainer = document.getElementById('seven-day-chart');
+  const base = new Date(getTodayStr() + 'T00:00:00');
+  const daysData = [];
+  let maxMins = 30;
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(base);
+    d.setDate(base.getDate() - i);
+    const dStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const mins = Math.round(
+      state.focusLogs.filter(l => l.date === dStr).reduce((a, b) => a + (Number(b.seconds) || 0) / 60, 0)
+    );
+    if (mins > maxMins) maxMins = mins;
+    daysData.push({ label: `${d.getMonth() + 1}/${d.getDate()}`, mins });
+  }
+
+  chartContainer.innerHTML = daysData.map(item => {
+    const hPct = Math.round((item.mins / maxMins) * 100);
+    return `
+      <div class="flex-1 h-full flex flex-col items-center justify-end">
+        <span class="text-[11px] font-bold text-cream-cocoaLight mb-1">${item.mins}m</span>
+        <div class="w-full max-w-[34px] bg-gradient-to-t from-cream-latte to-[#DF9E68] rounded-t-xl transition-all duration-300" style="height:${Math.max(4, hPct)}%"></div>
+        <span class="text-[11px] text-cream-cocoaLight mt-1.5">${item.label}</span>
+      </div>
+    `;
+  }).join('');
+
+  // 全部歷史紀錄
+  const allLogsEl = document.getElementById('all-focus-logs');
+  if (state.focusLogs.length === 0) {
+    allLogsEl.innerHTML = `<p class="text-xs text-cream-cocoaLight text-center py-4">尚無任何專注紀錄</p>`;
+  } else {
+    allLogsEl.innerHTML = state.focusLogs.map(l => `
+      <div class="p-2.5 rounded-xl bg-cream-soft/70 border border-cream-border flex items-center justify-between gap-2 text-xs">
+        <div class="truncate">
+          <span class="font-bold text-cream-cocoa">${escapeHtml(l.subjectName)}</span>
+          <span class="text-cream-cocoaLight ml-1.5">${l.date} ${l.time || ''}</span>
+        </div>
+        <span class="font-round font-bold text-cream-latte shrink-0">${formatDurationShort(l.seconds)}</span>
+      </div>
+    `).join('');
+  }
+}
+
+/**
+ * ============================================================================
+ * 集中設定彈窗與 JSON 備份還原
+ * ============================================================================
+ */
+function openSettingsModal() {
+  document.getElementById('set-goal-title').value = state.goalTitle || '';
+  document.getElementById('set-target-date').value = state.targetDate || '';
+  document.getElementById('set-weekly-hours').value = state.weeklyGoalHours || 20;
+
+  const container = document.getElementById('modal-subjects-container');
+  container.innerHTML = '';
+  if (state.subjects.length === 0) {
+    appendModalSubjectRow('', 0, 30, '章');
+  } else {
+    state.subjects.forEach(s => appendModalSubjectRow(s.name, s.done, s.total, s.unit || '章', s.id, s.color));
+  }
+  document.getElementById('settings-modal').classList.remove('hidden');
+}
+
+function closeSettingsModal() {
+  document.getElementById('settings-modal').classList.add('hidden');
+}
+
+function appendModalSubjectRow(name = '', done = 0, total = 30, unit = '章', id = '', color = '') {
+  const container = document.getElementById('modal-subjects-container');
+  const row = document.createElement('div');
+  row.className = 'cfg-sub-row grid grid-cols-12 gap-1.5 items-center bg-cream-soft/75 p-2 rounded-xl border border-cream-border';
+  row.dataset.id = id || ('sub_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6));
+  row.dataset.color = color || SUBJECT_PALETTE[container.children.length % SUBJECT_PALETTE.length];
+  row.innerHTML = `
+    <input type="text" placeholder="項目名稱" value="${escapeHtml(name)}" class="modal-sub-name col-span-5 px-2.5 py-1.5 rounded-lg bg-white border border-cream-border text-xs font-bold text-cream-cocoa" />
+    <input type="number" min="0" placeholder="已完成" value="${done}" title="已完成" class="modal-sub-done col-span-2 px-1.5 py-1.5 rounded-lg bg-white border border-cream-border text-xs text-center text-cream-cocoa" />
+    <input type="number" min="1" placeholder="總數" value="${total}" title="總數" class="modal-sub-total col-span-2 px-1.5 py-1.5 rounded-lg bg-white border border-cream-border text-xs text-center text-cream-cocoa" />
+    <input type="text" placeholder="單位" value="${escapeHtml(unit)}" title="單位" class="modal-sub-unit col-span-2 px-1.5 py-1.5 rounded-lg bg-white border border-cream-border text-xs text-center text-cream-cocoa" />
+    <button type="button" onclick="this.parentElement.remove()" class="col-span-1 text-center text-cream-cocoaLight hover:text-cream-peach font-bold text-xs">✕</button>
+  `;
+  container.appendChild(row);
+}
+
+function saveSettingsFromModal() {
+  const newTitle = document.getElementById('set-goal-title').value.trim();
+  const newDate = document.getElementById('set-target-date').value;
+  const newHours = parseFloat(document.getElementById('set-weekly-hours').value);
+
+  if (newTitle) state.goalTitle = newTitle;
+  if (newDate) state.targetDate = newDate;
+  if (!isNaN(newHours) && newHours > 0) state.weeklyGoalHours = newHours;
+
+  const rows = document.querySelectorAll('#modal-subjects-container .cfg-sub-row');
+  const updatedSubjects = [];
+  rows.forEach((row, idx) => {
+    const name = row.querySelector('.modal-sub-name').value.trim();
+    const done = Math.max(0, parseInt(row.querySelector('.modal-sub-done').value, 10) || 0);
+    const total = Math.max(1, parseInt(row.querySelector('.modal-sub-total').value, 10) || 1);
+    const unit = row.querySelector('.modal-sub-unit').value.trim() || '章';
+    if (name) {
+      updatedSubjects.push({
+        id: row.dataset.id,
+        name,
+        done: Math.min(total, done),
+        total,
+        unit,
+        color: row.dataset.color || SUBJECT_PALETTE[idx % SUBJECT_PALETTE.length]
+      });
+    }
+  });
+
+  state.subjects = updatedSubjects;
+  saveState();
+  renderAll();
+  closeSettingsModal();
+  showToast('已更新目標與項目設定 ✨');
+}
+
+function exportBackupJSON() {
+  try {
+    const payload = JSON.stringify(state, null, 2);
+    const blob = new Blob([payload], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `chestnut_study_backup_${getTodayStr()}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast('已匯出 JSON 備份檔 ⬇️');
+  } catch (e) {
+    showToast('匯出失敗，請稍後再試');
+  }
+}
+
+function importBackupJSON(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function (ev) {
+    try {
+      const parsed = JSON.parse(ev.target.result);
+      if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.subjects)) {
+        showToast('備份檔格式不正確，請確認選擇的是栗子書房匯出的 .json 檔案');
+        return;
+      }
+      state = {
+        goalTitle: parsed.goalTitle || '我的讀書衝刺目標',
+        targetDate: parsed.targetDate || getTodayStr(60),
+        weeklyGoalHours: Number(parsed.weeklyGoalHours) || 20,
+        subjects: parsed.subjects.map((s, idx) => ({
+          ...s,
+          unit: s.unit || '章',
+          color: s.color || SUBJECT_PALETTE[idx % SUBJECT_PALETTE.length]
+        })),
+        todosByDate: parsed.todosByDate && typeof parsed.todosByDate === 'object' ? parsed.todosByDate : {},
+        focusLogs: Array.isArray(parsed.focusLogs) ? parsed.focusLogs : []
+      };
+      saveState();
+      renderAll();
+      closeSettingsModal();
+      showToast('備份資料還原成功！歡迎回來 ✨');
+    } catch (err) {
+      showToast('讀取備份檔失敗，請確認檔案未損毀');
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  switchTab('dashboard');
+  updateTimerUI();
+});
+</script>
+</body>
+</html>
